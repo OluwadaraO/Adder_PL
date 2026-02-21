@@ -1,0 +1,136 @@
+daras@DESKTOP-Q9UDBKL:~/adder$ cat test/double_negate.snek
+(negate (negate 5))
+daras@DESKTOP-Q9UDBKL:~/adder$ make test/double_negate.run
+cargo run -- test/double_negate.snek test/double_negate.s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running `target/debug/adder test/double_negate.snek test/double_negate.s`
+nasm -f elf64 test/double_negate.s -o runtime/our_code.o
+ar rcs runtime/libour_code.a runtime/our_code.o
+rustc -L runtime/ runtime/start.rs -o test/double_negate.run
+daras@DESKTOP-Q9UDBKL:~/adder$ cat test/double_negate.s
+
+section .text
+global our_code_starts_here
+our_code_starts_here:
+  mov rax, 5
+neg rax
+neg rax
+  ret
+daras@DESKTOP-Q9UDBKL:~/adder$ ./test/double_negate.run
+5
+daras@DESKTOP-Q9UDBKL:~/adder$ cat test/negate_zero.snek
+(negate 0)
+daras@DESKTOP-Q9UDBKL:~/adder$ make test/negate_zero.run
+cargo run -- test/negate_zero.snek test/negate_zero.s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running `target/debug/adder test/negate_zero.snek test/negate_zero.s`
+nasm -f elf64 test/negate_zero.s -o runtime/our_code.o
+ar rcs runtime/libour_code.a runtime/our_code.o
+rustc -L runtime/ runtime/start.rs -o test/negate_zero.run
+daras@DESKTOP-Q9UDBKL:~/adder$ cat test/negate_zero.s
+
+section .text
+global our_code_starts_here
+our_code_starts_here:
+  mov rax, 0
+neg rax
+  ret
+daras@DESKTOP-Q9UDBKL:~/adder$ ./test/negate_zero.run
+0
+daras@DESKTOP-Q9UDBKL:~/adder$ cat test/zero.snek
+0
+daras@DESKTOP-Q9UDBKL:~/adder$ make test/zero.run
+cargo run -- test/zero.snek test/zero.s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running `target/debug/adder test/zero.snek test/zero.s`
+nasm -f elf64 test/zero.s -o runtime/our_code.o
+ar rcs runtime/libour_code.a runtime/our_code.o
+rustc -L runtime/ runtime/start.rs -o test/zero.run
+daras@DESKTOP-Q9UDBKL:~/adder$ cat test/zero.s
+
+section .text
+global our_code_starts_here
+our_code_starts_here:
+  mov rax, 0
+  ret
+daras@DESKTOP-Q9UDBKL:~/adder$ ./test/zero.run
+0
+daras@DESKTOP-Q9UDBKL:~/adder$ cat test/negative_lit.snek
+-42
+daras@DESKTOP-Q9UDBKL:~/adder$ make test/negative_lit.run
+cargo run -- test/negative_lit.snek test/negative_lit.s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.04s
+     Running `target/debug/adder test/negative_lit.snek test/negative_lit.s`
+nasm -f elf64 test/negative_lit.s -o runtime/our_code.o
+ar rcs runtime/libour_code.a runtime/our_code.o
+rustc -L runtime/ runtime/start.rs -o test/negative_lit.run
+daras@DESKTOP-Q9UDBKL:~/adder$ cat test/negative_lit.s
+
+section .text
+global our_code_starts_here
+our_code_starts_here:
+  mov rax, -42
+  ret
+daras@DESKTOP-Q9UDBKL:~/adder$ ./test/negative_lit.run
+-42
+daras@DESKTOP-Q9UDBKL:~/adder$ cat test/sub1_zero.snek
+(sub1 0)
+daras@DESKTOP-Q9UDBKL:~/adder$ make test/sub1_zero.run
+cargo run -- test/sub1_zero.snek test/sub1_zero.s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running `target/debug/adder test/sub1_zero.snek test/sub1_zero.s`
+nasm -f elf64 test/sub1_zero.s -o runtime/our_code.o
+ar rcs runtime/libour_code.a runtime/our_code.o
+rustc -L runtime/ runtime/start.rs -o test/sub1_zero.run
+daras@DESKTOP-Q9UDBKL:~/adder$ cat test/sub1_zero.s
+
+section .text
+global our_code_starts_here
+our_code_starts_here:
+  mov rax, 0
+sub rax, 1
+  ret
+daras@DESKTOP-Q9UDBKL:~/adder$ ./test/sub1_zero.run
+-1
+daras@DESKTOP-Q9UDBKL:~/adder$ cat test/nested_mix1.snek
+(add1 (negate (sub1 10)))
+daras@DESKTOP-Q9UDBKL:~/adder$ make test/nested_mix1.run
+cargo run -- test/nested_mix1.snek test/nested_mix1.s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running `target/debug/adder test/nested_mix1.snek test/nested_mix1.s`
+nasm -f elf64 test/nested_mix1.s -o runtime/our_code.o
+ar rcs runtime/libour_code.a runtime/our_code.o
+rustc -L runtime/ runtime/start.rs -o test/nested_mix1.run
+daras@DESKTOP-Q9UDBKL:~/adder$ cat test/nested_mix1.s
+
+section .text
+global our_code_starts_here
+our_code_starts_here:
+  mov rax, 10
+sub rax, 1
+neg rax
+add rax, 1
+  ret
+daras@DESKTOP-Q9UDBKL:~/adder$ ./test/nested_mix1.run
+-8
+daras@DESKTOP-Q9UDBKL:~/adder$ cat test/nested_mix2.snek
+(sub1 (add1 (negate 7)))
+daras@DESKTOP-Q9UDBKL:~/adder$ make test/nested_mix2.run
+cargo run -- test/nested_mix2.snek test/nested_mix2.s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running `target/debug/adder test/nested_mix2.snek test/nested_mix2.s`
+nasm -f elf64 test/nested_mix2.s -o runtime/our_code.o
+ar rcs runtime/libour_code.a runtime/our_code.o
+rustc -L runtime/ runtime/start.rs -o test/nested_mix2.run
+daras@DESKTOP-Q9UDBKL:~/adder$ cat test/nested_mix2.s
+
+section .text
+global our_code_starts_here
+our_code_starts_here:
+  mov rax, 7
+neg rax
+add rax, 1
+sub rax, 1
+  ret
+daras@DESKTOP-Q9UDBKL:~/adder$ ./test/nested_mix2.run
+-7
